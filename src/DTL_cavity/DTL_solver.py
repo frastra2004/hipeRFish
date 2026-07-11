@@ -1,4 +1,3 @@
-#DTL_solver
 import meshio
 import numpy as np
 import scipy.sparse as sp
@@ -355,5 +354,5 @@ def DTL_solver(mesh_file, E_field_0, n_modes, with_H_field=False):
         return freqs, E_total, H_nodes
     
     else:
-        return  freqs, E_total
+        return freqs, E_total
 

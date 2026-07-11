@@ -97,7 +97,7 @@ class ellipse():
         gmsh.model.mesh.generate(2)
 
         
-        out = os.path.expanduser("elliptical_cavity/ell_shape_new.msh")
+        out = os.path.expanduser("src/elliptical_cavity/ell_shape_new.msh")
         try:
             gmsh.write(out)
             #print(f"\nSaved mesh to {out}")

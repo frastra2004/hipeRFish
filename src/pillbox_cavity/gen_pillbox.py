@@ -41,7 +41,7 @@ class pillbox():
 
 
 
-        out = os.path.expanduser("pillbox_cavity/pillbox_shape_new.msh")
+        out = os.path.expanduser("src/pillbox_cavity/pillbox_shape_new.msh")
         try:
             gmsh.write(out)
             print(f"\nSaved mesh to {out}")

@@ -1,4 +1,4 @@
-from gen_ellipse import ellipse
+from gen_dtl import DTL
 import meshio
 import matplotlib.pyplot as plt
 
@@ -6,23 +6,24 @@ import argparse
 
 def parse_args():
     p = argparse.ArgumentParser(description="Run fenics job from GUI")
-    p.add_argument("dome_b", type=float, help="Dome b (m)")
-    p.add_argument("dome_a_b", type=float, help="Dome a/b")
-    p.add_argument("iris_b", type=float, help="Iris b (m)")
-    p.add_argument("iris_a_b", type=float, help="Iris a/b")
-    p.add_argument("bore_rad", type=float, help="Bore radius (m)")
     p.add_argument("eq_radius", type=float, help="Equator radius (m)")
     p.add_argument("length", type=float, help="Length (m)")
+    p.add_argument("angle", type=float, help="angle (deg)")
+    p.add_argument("g", type=float, help="g (m)")
+    p.add_argument("d", type=float, help="d (m)")
+    p.add_argument("bore_rad", type=float, help="Bore radius (m)")
     return p.parse_args()
 
 args = parse_args()
 
-ellll= ellipse(L=args.length,R_eq=args.eq_radius,R_bore=args.bore_rad,Dome_b=args.dome_b, Dome_a_over_b=args.dome_a_b, Iris_b=args.iris_b, Iris_a_over_b=args.iris_a_b )
-ellll.generate()
+dtl = DTL(L=args.length, R_eq= args.eq_radius, g=args.g, d=args.d, angle=args.angle, R_bore=args.bore_rad)
+dtl.generate()
+
+
 
 
 # read with meshio
-msh_filename2= 'elliptical_cavity/ell_shape_new.msh'
+msh_filename2= 'src/DTL_cavity/dtl_shape_new.msh'
 mesh = meshio.read(msh_filename2)
 
 # Extract points and triangular cells

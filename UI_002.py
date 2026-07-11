@@ -23,9 +23,9 @@ from PySide6.QtWidgets import (
 
 # -----------------------------------------------------------------------------------------------------------------------------------------
 FENICS_PY = "/opt/anaconda3/envs/fenics-py312/bin/python"   # path to the fenics env python
-FENICS_SCRIPT = "elliptical_cavity/run_ellipse.py"  # path to the script fenics must run
-DTL_SCRIPT = "DTL_cavity/run_DTL.py"  # path to the script fenics must run
-PILLBOX_SCRIPT = "pillbox_cavity/run_pillbox.py"
+FENICS_SCRIPT = "src/elliptical_cavity/run_ellipse.py"  # path to the script fenics must run
+DTL_SCRIPT = "src/DTL_cavity/run_DTL.py"  # path to the script fenics must run
+PILLBOX_SCRIPT = "src/pillbox_cavity/run_pillbox.py"
 # -----------------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -213,6 +213,7 @@ class DTL_window(QWidget):
         layout1c = QHBoxLayout()
         layout1d = QHBoxLayout()
         layout1e = QHBoxLayout()
+        layout1f = QHBoxLayout()
 
 
 
@@ -223,8 +224,7 @@ class DTL_window(QWidget):
         layout1.addLayout(layout1c)
         layout1.addLayout(layout1d)
         layout1.addLayout(layout1e)
-        
-
+        layout1.addLayout(layout1f)
 
         self.title = QLabel('DTL cavity mesh generator, when pressing start, make sure all entries are filled')
 
@@ -260,11 +260,22 @@ class DTL_window(QWidget):
         layout1e.addWidget(self.start_button)
         self.start_button.clicked.connect(self.send_func)
 
+        self.solve_button = QPushButton('solve for fieldlines')
+        layout1e.addWidget(self.solve_button)
+        self.solve_button.clicked.connect(self.solve_func)
+
+        self.status = QLineEdit('Status: ready to generate')
+        layout1f.addWidget(self.status)
+
         # prepare a QProcess to run the fenics script using the specified interpreter
         self.proc = QProcess(self)
         self.proc.finished.connect(self.on_fenics_finished)
-
+        # Second process for solving
+        self.proc2 = QProcess(self)
+        
         self.setLayout(layout)
+
+
 
     def send_func(self):
         if not all([self.R_dim.text(), self.Z_dim.text(), self.angle.text(), self.g_dtl.text(), self.d_dtl.text(), self.bore_radius.text()]):
@@ -319,11 +330,38 @@ class DTL_window(QWidget):
             self.start_button.setEnabled(True)
             return
         print("Fenics process started with args:", args)
+        self.status.setText('Mesh generated')
 
 
     def on_fenics_finished(self, exitCode, exitStatus):
         print(f"Fenics finished: code={exitCode}, status={exitStatus}")
         self.start_button.setEnabled(True)
+
+    def solve_func(self):
+        if self.proc2.state() != QProcess.ProcessState.NotRunning:
+            QMessageBox.information(self, "Already running", "Fenics process is already running")
+            return
+
+        self.solve_button.setEnabled(False)
+        args = ["src/DTL_cavity/solve_process.py", str(1), str(1), str(False)] #ADD BUTTONS AND CHANGE HERE
+
+        try:
+            self.proc2.readyReadStandardOutput.connect(lambda: print(bytes(self.proc2.readAllStandardOutput()).decode()))
+            self.proc2.readyReadStandardError.connect(lambda: print(bytes(self.proc2.readAllStandardError()).decode(), file=sys.stderr))
+        except Exception:
+            pass
+
+        print("before process")
+        self.proc2.start(FENICS_PY, args)
+        
+        if not self.proc2.waitForStarted(1000):
+            QMessageBox.critical(self, "Failed to start", "Could not start Fenics process")
+            self.start_button.setEnabled(True)
+            return
+        print("Fenics process started with args:", args)
+        self.status.setText('Solved')
+
+        
 
         
     
@@ -340,10 +378,12 @@ class Pillbox_window(QWidget):
         layout1 = QHBoxLayout()
         layout2 = QHBoxLayout()
         layout3 = QHBoxLayout()
+        layout4 = QHBoxLayout()
 
         layout.addLayout(layout1)
         layout.addLayout(layout2)
         layout.addLayout(layout3)
+        layout.addLayout(layout4)
 
         self.label1 = QLabel('enter radius lenght (m)')
         self.label2 = QLabel('enter cavity lenght L (m)')
@@ -360,6 +400,8 @@ class Pillbox_window(QWidget):
         layout3.addWidget(self.start_button_pillbox)
         self.start_button_pillbox.clicked.connect(self.send_func_pillbox)
 
+        self.status = QLabel('Ready to generate mesh')
+        layout4.addWidget(self.status)
         # prepare a QProcess to run the fenics script using the specified interpreter
         self.proc = QProcess(self)
         self.proc.finished.connect(self.on_fenics_finished)
@@ -414,10 +456,13 @@ class Pillbox_window(QWidget):
             return
         print("Fenics process started with args:", args)
 
+        self.status.setText('Mesh generated')
+
 
     def on_fenics_finished(self, exitCode, exitStatus):
         print(f"Fenics finished: code={exitCode}, status={exitStatus}")
         self.start_button_pillbox.setEnabled(True)
+
 
         
 
