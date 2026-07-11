@@ -4,10 +4,10 @@ import numpy as np
 import pandas as pd
 
 class pillbox():
-    def __init__(self, L, R, E_field):
+    def __init__(self, L, R):
         self.L = L
         self.R = R
-        self.E = E_field
+        #self.E = E_field
     
     def generate(self):
         gmsh.initialize()
@@ -41,7 +41,7 @@ class pillbox():
 
 
 
-        out = os.path.expanduser("pillbox_shape_new.msh")
+        out = os.path.expanduser("pillbox_cavity/pillbox_shape_new.msh")
         try:
             gmsh.write(out)
             print(f"\nSaved mesh to {out}")

@@ -23,7 +23,7 @@ dtl.generate()
 
 
 # read with meshio
-msh_filename2= 'dtl_shape_new.msh'
+msh_filename2= 'DTL_cavity/dtl_shape_new.msh'
 mesh = meshio.read(msh_filename2)
 
 # Extract points and triangular cells

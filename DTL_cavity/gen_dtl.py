@@ -51,7 +51,7 @@ class DTL():
 
         gmsh.model.mesh.generate(2)
 
-        out = os.path.expanduser("dtl_shape_new.msh")
+        out = os.path.expanduser("DTL_cavity/dtl_shape_new.msh")
         try:
             gmsh.write(out)
             print(f"\nSaved mesh to {out}")

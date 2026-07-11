@@ -217,7 +217,7 @@ class DTL_window(QWidget):
 
 
         layout.addLayout(layout1)
-        #layout.addLayout(layout2)
+        layout.addLayout(layout2)
         layout1.addLayout(layout1a)
         layout1.addLayout(layout1b)
         layout1.addLayout(layout1c)
@@ -356,9 +356,9 @@ class Pillbox_window(QWidget):
         layout2.addWidget(self.label2)
         layout2.addWidget(self.Z_dim)
 
-        self.start_button = QPushButton('generate mesh')
-        layout3.addWidget(self.start_button)
-        self.start_button.clicked.connect(self.send_func_pillbox)
+        self.start_button_pillbox = QPushButton('generate mesh')
+        layout3.addWidget(self.start_button_pillbox)
+        self.start_button_pillbox.clicked.connect(self.send_func_pillbox)
 
         # prepare a QProcess to run the fenics script using the specified interpreter
         self.proc = QProcess(self)
@@ -391,11 +391,11 @@ class Pillbox_window(QWidget):
             QMessageBox.information(self, "Already running", "Fenics process is already running")
             return
 
-        self.start_button.setEnabled(False)
+        self.start_button_pillbox.setEnabled(False)
 
         # Pass GUI inputs as command-line arguments to the fenics script
         args = [
-            DTL_SCRIPT,
+            PILLBOX_SCRIPT,
             str(R_dim),
             str(Z_dim),
         ]
@@ -410,19 +410,20 @@ class Pillbox_window(QWidget):
         self.proc.start(FENICS_PY, args)
         if not self.proc.waitForStarted(1000):
             QMessageBox.critical(self, "Failed to start", "Could not start Fenics process")
-            self.start_button.setEnabled(True)
+            self.start_button_pillbox.setEnabled(True)
             return
         print("Fenics process started with args:", args)
 
 
     def on_fenics_finished(self, exitCode, exitStatus):
         print(f"Fenics finished: code={exitCode}, status={exitStatus}")
-        self.start_button.setEnabled(True)
+        self.start_button_pillbox.setEnabled(True)
 
         
 
 
 #====================================================================================================================================
+
 
 
 class Polygon_window(QWidget):
